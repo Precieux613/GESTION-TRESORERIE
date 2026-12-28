@@ -91,7 +91,10 @@ def enregistrer(action, details=""):
     )
 
     if not resultat:
-        print("Attention : l'action n'a pas pu être enregistrée dans le journal.")
+        print(
+            "Attention : l'action n'a pas pu être "
+            "enregistrée dans le journal."
+        )
 
 
 def est_administrateur():
@@ -117,20 +120,30 @@ def acces_administrateur():
 # =====================================================
 
 def initialiser_premier_administrateur():
+    """Créer un administrateur si aucun administrateur actif n'existe."""
 
     connection = get_connection()
 
     try:
-        nombre = connection.execute(
-            "SELECT COUNT(*) FROM utilisateurs"
-        ).fetchone()[0]
+        nombre_administrateurs = connection.execute("""
+            SELECT COUNT(*)
+            FROM utilisateurs
+            WHERE role = 'Administrateur'
+            AND actif = 1
+        """).fetchone()[0]
 
     finally:
         connection.close()
 
-    if nombre == 0:
+    if nombre_administrateurs == 0:
 
-        print("\n========== CREATION DU PREMIER ADMINISTRATEUR ==========")
+        print(
+            "\n========== CREATION D'UN ADMINISTRATEUR =========="
+        )
+
+        print(
+            "Aucun administrateur actif n'a été trouvé."
+        )
 
         nom = lire_texte("Nom complet : ")
         identifiant = lire_texte("Nom d'utilisateur : ")
@@ -149,7 +162,10 @@ def initialiser_premier_administrateur():
                 print("Les mots de passe ne correspondent pas.")
 
             elif len(mot_de_passe) < 8:
-                print("Le mot de passe doit contenir au moins 8 caractères.")
+                print(
+                    "Le mot de passe doit contenir "
+                    "au moins 8 caractères."
+                )
 
             else:
                 break
@@ -160,7 +176,7 @@ def initialiser_premier_administrateur():
             mot_de_passe,
             "Administrateur"
         ):
-            print("Premier administrateur créé avec succès.")
+            print("Administrateur créé avec succès.")
 
 
 # =====================================================
@@ -911,8 +927,6 @@ def menu_sauvegardes():
                     print("Restauration effectuée.")
                     print("Vous allez devoir vous reconnecter.")
 
-                    # La restauration peut avoir remplacé
-                    # les utilisateurs et leurs identifiants.
                     UTILISATEUR_CONNECTE = None
 
                     return
